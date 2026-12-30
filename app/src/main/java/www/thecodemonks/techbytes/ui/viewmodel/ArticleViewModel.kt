@@ -33,8 +33,11 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers.IO
+import kotlinx.coroutines.Dispatchers.Main
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import www.thecodemonks.techbytes.datastore.UIModeMutableStore
 import www.thecodemonks.techbytes.datastore.UIModeReadStore
 import www.thecodemonks.techbytes.model.Article
@@ -80,7 +83,11 @@ class ArticleViewModel @ViewModelInject constructor(
         currentQueryUrl = url
         if (networkObserver.value == true) {
             viewModelScope.launch(IO) {
-                _articles.postValue(repo.crawlFromNYTimes(url))
+                try {
+                    _articles.postValue(repo.crawlFromNYTimes(url))
+                } catch (_: IOException) {
+                    // Ignore transient HTTP/TLS failures instead of crashing the coroutine
+                }
             }
         }
     }
@@ -88,7 +95,13 @@ class ArticleViewModel @ViewModelInject constructor(
     fun reCrawlFromNYTimes(refreshFailed: () -> Unit = {}) {
         if (networkObserver.value == true) {
             viewModelScope.launch(IO) {
-                _articles.postValue(repo.crawlFromNYTimes(currentQueryUrl))
+                try {
+                    _articles.postValue(repo.crawlFromNYTimes(currentQueryUrl))
+                } catch (_: IOException) {
+                    withContext(Main) {
+                        refreshFailed.invoke()
+                    }
+                }
             }
         } else {
             refreshFailed.invoke()
