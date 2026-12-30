@@ -49,7 +49,8 @@ class Repo(private val db: ArticleDatabase) : ArticleRepository {
         val articles: MutableList<Article> = mutableListOf()
 
         // Path of articles present in the web
-        val articleHTML = document.getElementById("stream-panel")
+        val streamPanel = document.getElementById("stream-panel") ?: return articles
+        val articleHTML = streamPanel
             .select("div").select("ol")
             .select("div").select("div").select("a")
 
