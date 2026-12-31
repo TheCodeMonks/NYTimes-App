@@ -60,10 +60,12 @@ class BookmarksFragment : BaseFragment<FragmentBookmarksBinding, ArticleViewMode
 
     private fun articleItemOnClick() {
         newsAdapter.setOnItemClickListener { article ->
+            val navController = findNavController()
+            if (navController.currentDestination?.id != R.id.bookmarksFragment) return@setOnItemClickListener
             val bundle = Bundle().apply {
                 putSerializable("article", article)
             }
-            findNavController().navigate(
+            navController.navigate(
                 R.id.action_bookmarksFragment_to_articleDetailsFragment,
                 bundle
             )
