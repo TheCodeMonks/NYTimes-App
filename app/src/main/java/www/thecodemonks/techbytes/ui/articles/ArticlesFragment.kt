@@ -111,10 +111,8 @@ class ArticlesFragment : BaseFragment<FragmentArticlesBinding, ArticleViewModel>
     private fun initCategoryRv() = with(binding) {
         // init category rv
         categoryAdapter = CategoryAdapter(category).also {
-            categoryRv.rootView.post {
-                binding.categoryRv.adapter = it
-                binding.categoryRv.addItemDecoration(SpacesItemDecorator(16))
-            }
+            categoryRv.adapter = it
+            categoryRv.addItemDecoration(SpacesItemDecorator(16))
         }
     }
 
